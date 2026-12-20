@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client page · Job 2612-001</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23ffe600%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2218%22 font-family=%22sans-serif%22 font-weight=%22700%22 text-anchor=%22middle%22%3EDW%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ee);--mute:light-dark(#5c5c58,#a9a9a3);--con:light-dark(#d8d8d4,#2a2a28);--con2:light-dark(#ececea,#222220);--line:light-dark(#c4c4bf,#3a3a37);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+nav.top{border-bottom:1px solid var(--line)}
+nav.top .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+nav.top a{text-decoration:none;font-weight:600}
+nav.top .crumbs{color:var(--mute);font-size:15px;display:flex;gap:8px;flex-wrap:wrap}
+nav.top .crumbs a{font-weight:500;color:var(--ink)}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:20px;line-height:1.25;font-weight:600}
+.mute{color:var(--mute)}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center;padding:48px 0 56px}
+.hero p{font-size:18px;max-width:34em}
+.hero .plan{background:var(--con2);padding:14px;border:1px solid var(--line)}
+.hero .plan img{width:100%;background:#fff}
+.hero .plan small{display:block;margin-top:8px;color:var(--mute);font-size:13px}
+.fields{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.fields a{border:1px solid var(--ink);padding:8px 14px;text-decoration:none;font-weight:500;font-size:15px}
+.band{background:var(--con);padding:48px 0 64px}
+.fhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.card{display:block;text-decoration:none;background:var(--bg);border:1px solid var(--line)}
+.card .im{aspect-ratio:16/10;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
+.card .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.card .tx{padding:18px 20px 20px}
+.card .no{font-size:14px;color:var(--mute)}
+.card h3{margin:2px 0 8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border:1px solid var(--ink)}
+.phead .tag{justify-self:start;align-self:end}
+.tag.done{background:var(--y);color:#111;border-color:var(--y)}
+.card:hover h3{text-decoration:underline}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+/* project */
+.phead{padding:40px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.facts{display:flex;gap:32px;flex-wrap:wrap;margin-top:18px}
+.facts div span{display:block;font-size:13px;color:var(--mute)}
+.facts div b{font-weight:600}
+.cover{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:0;border:1px solid var(--ink);background:var(--bg);text-align:left;padding:0;width:100%}
+.cover .im{background:var(--con2);padding:20px;display:flex;justify-content:center;align-items:center;border-right:1px solid var(--ink)}
+.cover .im img{max-height:420px;width:auto;box-shadow:0 2px 12px #0002;background:#fff}
+.cover .tx{padding:28px clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.cover .lab{font-size:14px;font-weight:600;background:var(--y);color:#111;align-self:start;padding:2px 10px}
+.cover .tot{font-size:clamp(30px,4.5vw,44px);font-weight:500;line-height:1.05}
+.cover ol{margin:0;padding-left:20px;color:var(--mute)}
+.cover .go{font-weight:600;text-decoration:underline}
+.cover.wait{border-style:dashed;cursor:default}
+.sum{display:grid;gap:6px;margin:4px 0}
+.sum div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.sum i{display:block;height:10px;background:var(--ink)}
+.sum div:first-child i{background:var(--y)}
+.folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:28px 0 8px}
+.folder{all:unset;cursor:pointer;display:block;border:1px solid var(--line);background:var(--bg);padding:0}
+.folder:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.folder svg{display:block;width:44px;height:36px;margin:18px 20px 6px}
+.folder .tx{padding:0 20px 18px}
+.folder .tx span{color:var(--mute);font-size:14px}
+.folder[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 -5px 0 var(--y)}
+.docs{padding:16px 0 56px}
+.docs h2{margin:24px 0 6px}
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;margin-top:20px}
+.doc{all:unset;cursor:pointer;display:block}
+.doc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.doc .im{aspect-ratio:3/4;background:var(--con2);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:12px}
+.doc .im img{max-height:100%;width:auto;background:#fff;box-shadow:0 1px 6px #0002}
+.doc b{display:block;margin-top:10px;line-height:1.3}
+.doc span{font-size:14px;color:var(--mute)}
+.doc:hover b{text-decoration:underline}
+.empty{border:1px dashed var(--line);padding:24px;color:var(--mute);margin-top:20px}
+/* viewer */
+#v{position:fixed;inset:0;background:#1a1a19;color:#f2f2ee;z-index:9;display:none;flex-direction:column}
+#v.on{display:flex}
+#v header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #3a3a37;flex-wrap:wrap}
+#v header b{font-weight:600}
+#v header .ctl{display:flex;gap:8px;align-items:center}
+#v button{min-height:44px;padding:0 14px;border:1px solid #55554f;background:#2a2a28;color:#f2f2ee}
+#v button.y{background:var(--y);color:#111;border-color:var(--y);font-weight:600}
+#pages{flex:1;overflow:auto;padding:16px 12px 40px}
+#pages figure{margin:0 auto 18px;max-width:1000px}
+#pages.z figure{max-width:none;width:220%}
+#pages.zz figure{max-width:none;width:400%}
+#pages img{width:100%;background:#fff}
+#pages figcaption{font-size:13px;color:#a9a9a3;margin-top:4px}
+#pc{font-size:14px;color:#a9a9a3}
+@media(max-width:600px){.sum div{grid-template-columns:minmax(0,1fr) auto}.sum i{grid-column:1/-1;grid-row:2}}
+@media(max-width:820px){.hero,.cover,.phead{grid-template-columns:minmax(0,1fr)}.cover .im{border-right:0;border-bottom:1px solid var(--ink)}.cover .im img{max-height:300px}.hero{padding-top:28px}}
+.gate{max-width:520px;margin:64px auto 80px;display:grid;gap:12px}
+.gate h1{font-size:clamp(30px,5vw,44px)}
+.gate label{font-size:14px;font-weight:600}
+.gr{display:flex;gap:8px}
+.gr input{flex:1;font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}
+.gr button{min-height:48px;padding:0 22px;border:0;background:var(--y);color:#111;font-weight:600}
+#gm{min-height:1.5em;margin:0;color:var(--ink);font-weight:500}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+img[data-e]:not([src]){min-height:160px;background:var(--con2)}
+</style>
+</head>
+<body>
+<nav class="top"><div class="w"><a href="#home" id="brand">Duncan Wamwathi</a><div class="crumbs" id="crumbs"></div></div></nav>
+<main id="app"><div class="w" style="padding:40px 20px">Loading…</div></main>
+<footer><div class="w" id="foot">Duncan Wamwathi · Estimator and quantity surveyor, Kenya · Measured to SMM East Africa, 2nd edition (2008).</div></footer>
+
+<div id="v" role="dialog" aria-modal="true" aria-labelledby="vt">
+  <header>
+    <div><b id="vt"></b> <span id="pc"></span></div>
+    <div class="ctl">
+      <button type="button" id="zm" aria-label="Zoom">Zoom in</button>
+      <button type="button" class="y" id="vx">Close</button>
+    </div>
+  </header>
+  <div id="pages"></div>
+</div>
+
+<script>
+(()=>{
+const SALT='d81614d789f12cad03bbcf2fafc8bc8a',IT=310000,SK='k-'+SALT;
+const $=i=>document.getElementById(i);
+let K=null;const cache={};
+window.S=p=>`data-e="${p}"`;
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(buf){const b=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},K,b.slice(12))}
+async function get(p){const r=await fetch(p,{cache:'force-cache'});if(!r.ok)throw new Error(p);return dec(await r.arrayBuffer())}
+function img(el){const p=el.dataset.e;if(!p||el.dataset.l)return;el.dataset.l='1';
+  (cache[p]||(cache[p]=get(p).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))))).then(u=>{el.src=u}).catch(()=>{el.alt='This page could not be loaded. Refresh and try again.'})}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);img(e.target)}}),{rootMargin:'1500px'});
+const scan=r=>r.querySelectorAll&&r.querySelectorAll('img[data-e]:not([data-l])').forEach(el=>io.observe(el));
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.body,{childList:true,subtree:true});
+async function unlock(key){K=key;const code=new TextDecoder().decode(await get('d/app.bin'));const s=document.createElement('script');s.textContent=code;document.body.appendChild(s)}
+async function derive(pw){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(SALT),iterations:IT},m,{name:'AES-GCM',length:256},true,['decrypt'])}
+function form(){
+  $('app').innerHTML=`<div class="w"><form class="gate" id="gf"><h1>Client project, Job 2612-001</h1><p class="mute">This page is for the client of this project. Enter the password Duncan gave you.</p>
+  <label for="pw">Password</label><div class="gr"><input id="pw" type="password" autocomplete="current-password" required><button type="submit" id="gb">Open</button></div><p id="gm" role="status"></p></form></div>`;
+  $('gf').addEventListener('submit',async e=>{e.preventDefault();$('gm').textContent='Checking…';$('gb').disabled=true;
+    try{const k=await derive($('pw').value);await unlock(k);try{sessionStorage.setItem(SK,b64(await crypto.subtle.exportKey('raw',k)))}catch{}}
+    catch{$('gm').textContent='That password is not right. Check it and try again.';$('gb').disabled=false;$('pw').select()}});
+  $('pw').focus();
+}
+(async()=>{let s=null;try{s=sessionStorage.getItem(SK)}catch{}
+  if(s){try{await unlock(await crypto.subtle.importKey('raw',unb64(s),'AES-GCM',true,['decrypt']));return}catch{}}
+  form()})();
+})();
+</script>
+</body>
+</html>
