@@ -8,6 +8,7 @@ This folder is a complete website. It needs no server software and no database, 
 - Opening a project shows its options: Full BQ, Drawings, Details and schedules, Take-offs and abstract, and Bill of quantities.
 - Everyone sees the **censored** version (client names, contacts and prices blacked out, unpriced BQ only).
 - Anyone with that project's password types it on the project page and the **full** version appears in place: priced BQ, architect's drawings, client details.
+- Only the table abstract is published for every job.
 - Old client links (`/clients/2612-001/`, `/clients/2612-002/`) now open the matching project page.
 
 ## How projects are numbered

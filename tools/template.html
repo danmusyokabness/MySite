@@ -144,7 +144,7 @@ function home(){
   return `<div class="w"><section class="hero"><h1>Estimator and quantity surveyor</h1>
     <p class="mute">${esc(C.intro)}</p></section></div>
   <section class="band" id="projects"><div class="w"><div class="bh"><h2>Projects</h2><span class="mute">${PROJECTS.length} projects, numbered in order</span></div>
-  <div class="grid">${PROJECTS.map(p=>{const f=FIELDS.find(f=>f.id===p.field);const un=!!FULL[p.id];const c=cur(p.id);return `<a class="card" href="#p-${p.id}"><div class="im">${IMG(p.image,'')}</div>
+  <div class="grid">${PROJECTS.map(p=>{const f=FIELDS.find(f=>f.id===p.field);const un=!!FULL[p.id];const c=cur(p.id);return `<a class="card" href="#p-${p.id}"><div class="im">${IMG(c.image||p.image,'')}</div>
     <div class="tx"><div class="no">${esc(p.no)} · ${esc(f.short)}</div><h3>${esc(c.name)}</h3><div class="mute" style="font-size:15px">${esc(p.place)} · ${esc(p.kind)}</div>
     <div class="meta"><span class="tag ${p.done?'done':''}">${esc(p.status)}</span>${p.lock?`<span class="tag lk">${un?'Full access':'Client password'}</span>`:''}</div></div></a>`}).join('')}</div></div></section>`;
 }
@@ -160,12 +160,12 @@ function project(id,fk){
   const P=pub(id),p=cur(id),f=FIELDS.find(f=>f.id===P.field);
   const max=p.summary?Math.max(...p.summary.map(s=>s[1])):1;
   const folder=fk&&p.folders[fk];
-  const tile=(key,title,sub,ds)=>{const d=ds[0];return `<button type="button" class="opt" data-f="${key}" aria-current="${key===fk}" ${ds.length?'':'disabled'}><div class="im">${d?IMG(d.thumb,''):'<i>Empty for now</i>'}</div><div class="tx"><h3>${esc(title)}</h3><span>${ds.length?ds.length+(ds.length>1?' documents':' document'):esc(sub)}</span></div></button>`};
+  const tile=(key,title,sub,ds)=>{const d=ds[0];return `<button type="button" class="opt" data-f="${key}" aria-current="${key===fk}" ${ds.length?'':'disabled'}><div class="im">${d?IMG(d.thumb,''):`<i>${(p.emptyNote||{})[key]?'Client only':'Empty for now'}</i>`}</div><div class="tx"><h3>${esc(title)}</h3><span>${ds.length?ds.length+(ds.length>1?' documents':' document'):esc((p.emptyNote||{})[key]||sub)}</span></div></button>`};
   const c=p.cover;
   const cov=c?`<button type="button" class="opt cov" data-doc="${c.id}"><div class="im">${IMG(c.thumb,'')}</div><div class="tx"><span class="lab">Full BQ</span><h3>${esc(c.title)}</h3><span>${esc(c.sub)} · ${count(c)}</span></div></button>`
     :`<button type="button" class="opt cov" disabled><div class="im"><i>In preparation</i></div><div class="tx"><span class="lab">Full BQ</span><h3>Full Bill of Quantities</h3><span>${esc(p.coverNote||'Coming soon')}</span></div></button>`;
   return `<div class="w"><a class="back" href="#projects">← All projects</a>
-  <section class="ph"><div class="pic">${IMG(P.image,P.name+', main image',false)}</div>
+  <section class="ph"><div class="pic">${IMG(p.image||P.image,p.name+', main image',false)}</div>
    <div><div class="mute">${esc(P.no)} · ${esc(f.name)}</div><h1 style="margin-top:6px">${esc(p.name)}</h1>
     <div class="facts"><div><span>Location</span><b>${esc(p.place)}</b></div><div><span>Building</span><b>${esc(p.kind)}</b></div><div><span>Drawings</span><b>${esc(p.design)}</b></div><div><span>Prepared</span><b>${esc(p.date)}</b></div>${p.orig?`<div style="grid-column:1/-1"><span>Name on the drawings</span><b>${esc(p.orig)}</b></div>`:''}<div><span>Status</span><b>${esc(p.status)}</b></div></div>
     ${p.total?`<div style="margin-bottom:18px"><div class="mute" style="font-size:14px">${esc(p.totalNote)}</div><div class="tot">${esc(p.total)}</div>${p.summary?`<div class="sum">${p.summary.slice().sort((a,b)=>b[1]-a[1]).slice(0,4).map(s=>`<div><span>${esc(s[0])}</span><i style="width:${(s[1]/max*100).toFixed(1)}%"></i><span>${kes(s[1])}</span></div>`).join('')}</div>`:''}</div>`:''}
