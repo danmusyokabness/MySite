@@ -4,12 +4,11 @@ This folder is a complete website. It needs no server software and no database, 
 
 ## What is in it
 
-- One page with your contacts and all projects side by side, one image each.
-- Opening a project shows its options: Full BQ, Drawings, Details and schedules, Take-offs and abstract, and Bill of quantities.
-- Everyone sees the **censored** version (client names, contacts and prices blacked out, unpriced BQ only).
-- Anyone with that project's password types it on the project page and the **full** version appears in place: priced BQ, architect's drawings, client details.
+- `/` is the public portfolio: contacts and all projects side by side, one image each. Opening a project shows Full BQ, Drawings, Details and schedules, Take-offs and abstract, and Bill of quantities.
+- Visitors only ever see the **censored** versions: client names and plot numbers blacked out, unpriced BQ, drawings marked "client only". There is no password box on the public pages.
+- `/owner/` is Duncan's private page. It is not linked from anywhere and search engines are told to skip it. One owner password opens the **full** versions of every project (priced BQ, drawings, rate build-ups, client details).
 - Only the table abstract is published for every job.
-- Old client links (`/clients/2612-001/`, `/clients/2612-002/`) now open the matching project page.
+- Old client links (`/clients/2612-001/` and so on) open the public project page.
 
 ## How projects are numbered
 
@@ -18,21 +17,14 @@ This folder is a complete website. It needs no server software and no database, 
 - Projects added to the site outside the project chats are renumbered into the same sequence, and their drawing name and number are kept the same way.
 - The drawings and the architect's and engineer's notes always take priority. Where they are silent, any assumption is recorded as a numbered query.
 
-## How the client passwords work
+## How the owner page is protected
 
-The full version of each project, and every sheet image in it, is **encrypted** (AES-256-GCM, key made from the password with PBKDF2, 310,000 rounds). The files on the host are unreadable scrambled data. The page decrypts them in the visitor's browser only after the right password is typed.
-
-- This is real protection. Someone who downloads the files without the password gets nothing.
-- The host never sees the password.
-- A short or guessable password weakens it. Use three words and a number, like the ones you have now.
-- To change a password, the site is rebuilt and uploaded again (ask Claude in the project).
-- After unlocking, the full version stays open until the browser tab is closed, or until "Lock again" is pressed.
-- The contact email is set at build time with the CONTACT_EMAIL environment variable.
+The full versions, and every sheet image in them, are stored **encrypted** (AES-256-GCM, key made from the owner password with PBKDF2, 310,000 rounds). Anyone can load the files, but without the password they are scrambled data. The page decrypts them in your browser only after the right password is typed, and stays open until the tab is closed or you press Sign out. The password is never stored in this repository.
 
 ## This repository
 
 - `site/` is the website itself. Cloudflare Pages serves this folder (build command: none, output directory: `site`).
-- `tools/make_site.py` rebuilds `site/` from the project files. Passwords are never stored here; they are passed in a separate `pw.json` that is ignored by git.
+- `tools/make_site.py` rebuilds `site/` from the project files. The owner password is never stored here; it is passed in a separate `pw.json` that is ignored by git.
 - Every push to `main` goes live automatically once Cloudflare Pages is connected.
 
 ## Put it online (pick one)

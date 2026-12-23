@@ -142,20 +142,21 @@ const count=d=>d.pages.length+(d.pages.length===1?' sheet':' pages');
 
 function home(){
   return `<div class="w"><section class="hero"><h1>Estimator and quantity surveyor</h1>
-    <p class="mute">${esc(C.intro)}</p></section></div>
+    <p class="mute">${esc(C.intro)}</p>${C.owner?`<div style="max-width:560px;margin-top:10px">${access()}</div>`:''}</section></div>
   <section class="band" id="projects"><div class="w"><div class="bh"><h2>Projects</h2><span class="mute">${PROJECTS.length} projects, numbered in order</span></div>
   <div class="grid">${PROJECTS.map(p=>{const f=FIELDS.find(f=>f.id===p.field);const un=!!FULL[p.id];const c=cur(p.id);return `<a class="card" href="#p-${p.id}"><div class="im">${IMG(c.image||p.image,'')}</div>
     <div class="tx"><div class="no">${esc(p.no)} · ${esc(f.short)}</div><h3>${esc(c.name)}</h3><div class="mute" style="font-size:15px">${esc(p.place)} · ${esc(p.kind)}</div>
-    <div class="meta"><span class="tag ${p.done?'done':''}">${esc(p.status)}</span>${p.lock?`<span class="tag lk">${un?'Full access':'Client password'}</span>`:''}</div></div></a>`}).join('')}</div></div></section>`;
+    <div class="meta"><span class="tag ${p.done?'done':''}">${esc(p.status)}</span>${C.owner&&un?'<span class="tag lk">Full version</span>':''}</div></div></a>`}).join('')}</div></div></section>`;
 }
 
-function access(p){
-  if(!p.lock)return '';
-  if(FULL[p.id])return `<div class="acc open"><b>Full access</b><p class="mute">You're seeing the complete version, including client details and prices.</p><div><button type="button" class="btn ln" id="lockb">Lock again</button></div></div>`;
-  return `<form class="acc" id="gf"><b>Client access</b><p class="mute">This is the public version. Client names, contact details and prices are hidden. If Duncan gave you a password for this project, enter it to see everything.</p>
-    <label for="pw" style="font-size:14px;font-weight:600">Password</label><div class="gr"><input id="pw" type="password" autocomplete="current-password" required><button class="btn" type="submit" id="gb">Open full version</button></div><p id="gm" role="status" style="margin:0"></p></form>`;
+const LOCKED=()=>PROJECTS.filter(p=>p.lock);
+const allOpen=()=>LOCKED().length>0&&LOCKED().every(p=>FULL[p.id]);
+function access(){
+  if(!C.owner)return '';
+  if(allOpen())return `<div class="acc open"><b>Owner view: full versions</b><p class="mute">Client details, prices and drawings are showing on every project. Visitors to the public site only see the censored versions.</p><div><button type="button" class="btn ln" id="lockb">Sign out</button></div></div>`;
+  return `<form class="acc" id="gf"><b>Owner sign-in</b><p class="mute">Enter your password to open the full versions of all projects.</p>
+    <label for="pw" style="font-size:14px;font-weight:600">Password</label><div class="gr"><input id="pw" type="password" autocomplete="current-password" required><button class="btn" type="submit" id="gb">Open full versions</button></div><p id="gm" role="status" style="margin:0"></p></form>`;
 }
-
 function project(id,fk){
   const P=pub(id),p=cur(id),f=FIELDS.find(f=>f.id===P.field);
   const max=p.summary?Math.max(...p.summary.map(s=>s[1])):1;
@@ -169,7 +170,7 @@ function project(id,fk){
    <div><div class="mute">${esc(P.no)} · ${esc(f.name)}</div><h1 style="margin-top:6px">${esc(p.name)}</h1>
     <div class="facts"><div><span>Location</span><b>${esc(p.place)}</b></div><div><span>Building</span><b>${esc(p.kind)}</b></div><div><span>Drawings</span><b>${esc(p.design)}</b></div><div><span>Prepared</span><b>${esc(p.date)}</b></div>${p.orig?`<div style="grid-column:1/-1"><span>Name on the drawings</span><b>${esc(p.orig)}</b></div>`:''}<div><span>Status</span><b>${esc(p.status)}</b></div></div>
     ${p.total?`<div style="margin-bottom:18px"><div class="mute" style="font-size:14px">${esc(p.totalNote)}</div><div class="tot">${esc(p.total)}</div>${p.summary?`<div class="sum">${p.summary.slice().sort((a,b)=>b[1]-a[1]).slice(0,4).map(s=>`<div><span>${esc(s[0])}</span><i style="width:${(s[1]/max*100).toFixed(1)}%"></i><span>${kes(s[1])}</span></div>`).join('')}</div>`:''}</div>`:''}
-    ${access(P)}</div></section>
+    ${access()}</div></section>
   <h2 style="margin-bottom:16px">Open the project</h2>
   <div class="opts">${cov}${FOLDERS.map(([k,n,s])=>tile(k,n,s,p.folders[k]||[])).join('')}</div>
   <section class="docs" id="docs">${folder?`<h2>${esc(FOLDERS.find(x=>x[0]===fk)[1])}</h2>${folder.length?`<div class="dl">${folder.map(d=>`<button class="doc" type="button" data-doc="${d.id}"><div class="im">${IMG(d.thumb,'')}</div><b>${esc(d.title)}</b><span>${esc(d.sub)} · ${count(d)}</span></button>`).join('')}</div>`:`<div class="empty">${esc((p.emptyNote||{})[fk]||'Nothing in this folder yet.')}</div>`}`:''}</section></div>`;
@@ -177,18 +178,18 @@ function project(id,fk){
 
 function route(){
   const h=location.hash.slice(1);let m,scroll=null;
-  if((m=h.match(/^p-([a-z0-9]+)(?:-([a-z]+))?$/))&&pub(m[1])){$('app').innerHTML=project(m[1],m[2]||'');if(m[2])scroll='docs';bind(m[1])}
+  if((m=h.match(/^p-([a-z0-9]+)(?:-([a-z]+))?$/))&&pub(m[1])){$('app').innerHTML=project(m[1],m[2]||'');if(m[2])scroll='docs'}
   else{$('app').innerHTML=home();if(h==='projects')scroll='projects'}
+  bind();
   if(scroll){const e=$(scroll);if(e)e.scrollIntoView()}else scrollTo(0,0);
 }
-function bind(id){
-  const P=pub(id);
+function bind(){
   if($('gf'))$('gf').addEventListener('submit',async e=>{e.preventDefault();$('gm').textContent='Checking…';$('gb').disabled=true;
-    try{const k=await derive($('pw').value,P.lock);await unlock(P,k);try{sessionStorage.setItem('k-'+P.lock.salt,b64(await crypto.subtle.exportKey('raw',k)))}catch{};const y=scrollY;route();scrollTo(0,y)}
+    try{const ps=LOCKED();const k=await derive($('pw').value,ps[0].lock);for(const p of ps)await unlock(p,k);
+      try{sessionStorage.setItem('k-'+ps[0].lock.salt,b64(await crypto.subtle.exportKey('raw',k)))}catch{};const y=scrollY;route();scrollTo(0,y)}
     catch{$('gm').textContent='That password is not right. Check it and try again.';$('gb').disabled=false;$('pw').select()}});
-  if($('lockb'))$('lockb').addEventListener('click',()=>{delete FULL[id];delete KEYS[P.lock.dir];try{sessionStorage.removeItem('k-'+P.lock.salt)}catch{};route()});
+  if($('lockb'))$('lockb').addEventListener('click',()=>{for(const p of LOCKED()){delete FULL[p.id];delete KEYS[p.lock.dir];try{sessionStorage.removeItem('k-'+p.lock.salt)}catch{}};route()});
 }
-
 let zoom=0,DOC={};
 function openDoc(id){
   const pid=(location.hash.match(/^#p-([a-z0-9]+)/)||[])[1];const p=cur(pid);if(!p)return;const d=docsOf(p).find(d=>d.id===id);if(!d)return;

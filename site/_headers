@@ -1,2 +1,4 @@
 /clients/*
   X-Robots-Tag: noindex, nofollow
+/owner/*
+  X-Robots-Tag: noindex, nofollow

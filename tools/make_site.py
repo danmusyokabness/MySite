@@ -1,7 +1,9 @@
 """Build the website into an output folder (normally site/).
 
 usage: python3 tools/make_site.py <out_dir> <pw.json>
-pw.json maps each project's password key to its password. Never commit it.
+The public pages show only the censored versions, with no password option.
+The owner page (/owner/, not linked anywhere) opens the encrypted full versions of every
+project with one password: pw.json is {"owner": "..."}. Never commit it.
 The contact email shown on the site is read from the CONTACT_EMAIL environment variable.
 Sources ($SRC, default /mnt/project-files/portfolio-site/build):
   port/ and cl-kab/  the 2612-001 pages (built earlier)
@@ -13,7 +15,7 @@ from PIL import Image
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 SRC=os.environ.get('SRC','/mnt/project-files/portfolio-site/build')
 HERE=os.path.dirname(os.path.abspath(__file__))
-OUT=sys.argv[1];PW=json.load(open(sys.argv[2]));IT=310000
+OUT=sys.argv[1];PW=json.load(open(sys.argv[2])) if len(sys.argv)>2 else None;IT=310000
 
 CONTACT={'name':'Duncan Wamwathi','phone':'0759 609 704','tel':'+254759609704','wa':'254759609704',
  'email':os.environ.get('CONTACT_EMAIL',''),'base':'Kenya',
@@ -42,6 +44,8 @@ def thumb(src,dst):
     return dst
 
 shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT)
+if PW:
+    _salt=secrets.token_hex(16);OWNER=(_salt,hashlib.pbkdf2_hmac('sha256',PW['owner'].encode(),_salt.encode(),IT,32))
 TH='/tmp/site-thumbs'
 
 def public_copy(src,rel):
@@ -50,18 +54,22 @@ def public_copy(src,rel):
 
 def seal(p,full,files,code,job):
     """encrypt the full version of project p; files maps site placeholder -> source path"""
-    salt=secrets.token_hex(16);key=hashlib.pbkdf2_hmac('sha256',PW[code].encode(),salt.encode(),IT,32)
+    if PW is None:
+        os.makedirs(f'{OUT}/clients/{job}',exist_ok=True)
+        open(f'{OUT}/clients/{job}/index.html','w').write(f'<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Redirecting</title><meta http-equiv="refresh" content="0;url=/#p-{p["id"]}"><a href="/#p-{p["id"]}">Open the project</a>')
+        return
+    salt,key=OWNER
     d=f'clients/{job}/d/';os.makedirs(f'{OUT}/{d}');names={}
     def sub(m):
         s=m.group(1)
         if s not in names:
             n=d+hashlib.sha256((salt+s).encode()).hexdigest()[:20]+'.bin'
-            open(f'{OUT}/{n}','wb').write(enc(key,open(files(s),'rb').read()));names[s]=n
+            open(f'{OUT}/{n}','wb').write(enc(key,open(files(s),'rb').read()));names[s]='../'+n
         return '"'+names[s]+'"'
     blob=re.sub(r'"((?:img|src)/[^"]+\.jpg)"',sub,json.dumps(full))
     assert '"img/' not in blob and '"src/' not in blob
     open(f'{OUT}/{d}data.bin','wb').write(enc(key,blob.encode()))
-    p['lock']={'salt':salt,'it':IT,'dir':d}
+    p['lock']={'salt':salt,'it':IT,'dir':'../'+d}
     open(f'{OUT}/clients/{job}/index.html','w').write(f'<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Redirecting</title><meta http-equiv="refresh" content="0;url=/#p-{p["id"]}"><a href="/#p-{p["id"]}">Open the project</a>')
     print(job,len(names),'images encrypted')
 
@@ -124,9 +132,17 @@ for J in JOBS:
     seal(P,FULLP,lambda s:(f'{TH}/'+s[7:]) if s.startswith('src/TH/') else f'{SRC}/jobs/'+s[4:],J['pw'],no)
 
 pub.sort(key=lambda p:p['no'])
-data='const C='+json.dumps(CONTACT)+';\nconst FIELDS='+json.dumps(FIELDS)+';\nconst PROJECTS='+json.dumps(pub)+';'
-open(f'{OUT}/index.html','w').write(open(f'{HERE}/template.html').read().replace('/*DATA*/',data))
-open(f'{OUT}/robots.txt','w').write('User-agent: *\nDisallow: /clients/\n')
-open(f'{OUT}/_headers','w').write('/clients/*\n  X-Robots-Tag: noindex, nofollow\n')
+import copy
+TPL=open(f'{HERE}/template.html').read()
+def page(c,ps):return TPL.replace('/*DATA*/','const C='+json.dumps(c)+';\nconst FIELDS='+json.dumps(FIELDS)+';\nconst PROJECTS='+json.dumps(ps)+';')
+public=[{k:v for k,v in p.items() if k!='lock'} for p in pub]
+open(f'{OUT}/index.html','w').write(page({**CONTACT,'owner':False},public))
+if PW:
+    own=json.loads(re.sub(r'"img/','"../img/',json.dumps(pub)))
+    os.makedirs(f'{OUT}/owner',exist_ok=True)
+    h=page({**CONTACT,'owner':True},own).replace('<meta name="referrer"','<meta name="robots" content="noindex,nofollow">\n<meta name="referrer"',1)
+    open(f'{OUT}/owner/index.html','w').write(h)
+open(f'{OUT}/robots.txt','w').write('User-agent: *\nDisallow: /clients/\nDisallow: /owner/\n')
+open(f'{OUT}/_headers','w').write('/clients/*\n  X-Robots-Tag: noindex, nofollow\n/owner/*\n  X-Robots-Tag: noindex, nofollow\n')
 open(f'{OUT}/404.html','w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title></head><body style="font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:80px auto;padding:0 20px"><h1>Page not found</h1><p><a href="/">Go to the home page</a></p></body></html>')
 print('projects:',[p['no'] for p in pub])
